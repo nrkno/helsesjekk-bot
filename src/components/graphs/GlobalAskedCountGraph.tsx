@@ -14,7 +14,7 @@ export function GlobalAskedCountGraph({ data }: Props): ReactElement {
 
     return (
         <div className="w-full">
-            <Chart definition={definition} height={320} ariaLabel="Antall helsesjekker for hele Nav per uke" />
+            <Chart definition={definition} height={320} ariaLabel="Antall helsesjekker for hele NRK per uke" />
         </div>
     )
 }

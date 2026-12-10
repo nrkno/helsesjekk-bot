@@ -1,98 +1,42 @@
-import { logger } from '@navikt/next-logger'
-import { requestOboToken } from '@navikt/oasis'
-import { headers } from 'next/headers'
-
 import { isLocal } from '../utils/env'
 
-import { getUserToken } from './authentication'
+import { getUsersGroups } from './authentication'
 import { fakeMembersOfResponse } from './fake-members-of-response'
 
+/**
+ * NRK: The SSO proxy only forwards the users group ids, and we have no token to query MS Graph with, so group names
+ * and descriptions are not available yet. Looking them up requires an Entra ID app registration with Graph access.
+ */
 export async function getMembersOf(): Promise<
-    MsGraphGroupsResponse | { error: string; status?: number; statusText?: string }
+    GroupsResponse | { error: string; status?: number; statusText?: string }
 > {
     if (isLocal) {
         return fakeMembersOfResponse
     }
 
-    const token = getUserToken(await headers())
-    const tokenSet = await requestOboToken(token, 'https://graph.microsoft.com/.default')
-    if (!tokenSet.ok) {
-        logger.error(new Error(`Unable to exchange OBO token: ${tokenSet.error.message}`, { cause: tokenSet.error }))
-        return { error: 'Du har ikke tilgang til å se dine grupper.' }
+    const groups = await getUsersGroups()
+
+    return {
+        value: groups.map((id) => ({ id, displayName: null })),
     }
-
-    const response = await fetch('https://graph.microsoft.com/v1.0/me/memberOf?$top=999', {
-        headers: {
-            Authorization: `Bearer ${tokenSet.token}`,
-        },
-    })
-
-    if (!response.ok) {
-        return {
-            error: 'Feil fra Microsoft, prøv igjen senere.',
-            status: response.status,
-            statusText: response.statusText,
-        }
-    }
-
-    return response.json()
 }
 
 export async function getGroup(
     groupId: string,
-): Promise<MsGraphGroup | { error: string; status?: number; statusText?: string }> {
+): Promise<Group | { error: string; status?: number; statusText?: string }> {
     if (isLocal) {
         return fakeMembersOfResponse.value[1]
     }
 
-    const token = getUserToken(await headers())
-    const tokenSet = await requestOboToken(token, 'https://graph.microsoft.com/.default')
-    if (!tokenSet.ok) {
-        logger.error(new Error(`Unable to exchange OBO token: ${tokenSet.error.message}`, { cause: tokenSet.error }))
-        return { error: 'Du har ikke tilgang til å se denne gruppen' }
-    }
-
-    const response = await fetch(`https://graph.microsoft.com/v1.0/groups/${groupId}`, {
-        headers: {
-            Authorization: `Bearer ${tokenSet.token}`,
-        },
-    })
-
-    if (!response.ok) {
-        return {
-            error: 'Feil fra Microsoft, prøv igjen senere.',
-            status: response.status,
-            statusText: response.statusText,
-        }
-    }
-
-    return response.json()
+    return { error: `Gruppenavn er ikke tilgjengelig ennå, bruk gruppe-id ${groupId}` }
 }
 
-export type MsGraphGroup = {
+type Group = {
     id: string
-    createdDateTime: string
-    description?: string
     displayName: string | null
-    groupTypes: string[]
-    mail?: string
-    mailEnabled: boolean
-    mailNickname: string
-    onPremisesDomainName?: string
-    onPremisesLastSyncDateTime?: string
-    onPremisesNetBiosName?: string
-    onPremisesSamAccountName?: string
-    onPremisesSecurityIdentifier?: string
-    onPremisesSyncEnabled?: boolean
-    proxyAddresses: string[]
-    renewedDateTime: string
-    securityEnabled: boolean
-    securityIdentifier: string
-    visibility?: string
+    description?: string
 }
 
-type MsGraphGroupsResponse = {
-    '@odata.context': string
-    '@odata.nextLink'?: string
-    value: MsGraphGroup[]
+type GroupsResponse = {
+    value: Group[]
 }

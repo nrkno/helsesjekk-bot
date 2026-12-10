@@ -3,7 +3,6 @@ import { CopyButton, Heading, BodyLong } from '@navikt/ds-react'
 import { Metadata } from 'next'
 import React, { ReactElement } from 'react'
 
-import { LinkButton } from '../../components/core/LinkButton'
 import { HowToGuide } from '../../components/guide/HowToGuide'
 
 export const metadata: Metadata = {
@@ -28,7 +27,7 @@ function GroupFinder(): ReactElement {
                 Finn din gruppe
                 <div>
                     <CopyButton
-                        copyText="https://helsesjekk-bot.nav.no/kom-i-gang#finn-gruppe"
+                        copyText="https://test-helsesjekken.int.nrk.no/kom-i-gang#finn-gruppe"
                         activeText="Lenken er kopiert"
                         size="small"
                         icon={<LinkIcon aria-hidden />}
@@ -38,7 +37,8 @@ function GroupFinder(): ReactElement {
             <BodyLong spacing>
                 For å gi teamet ditt tilgang til å kunne se info om sitt team, må du finne en felles ad-gruppe for
                 teamet. Din bruker kan være knyttet til titalls grupper, men teamet ditt har mest sannsynligvis en
-                gruppe som alle er medlem i. Denne gruppen heter typisk noe alà team-navnet ditt.
+                gruppe som alle er medlem i. Denne gruppen heter typisk noe alà team-navnet ditt. Her kan det lønne seg
+                å spørre en utvikler om hjelp, eventuelt gi lyd på #helsesjekk-bot på slack.
             </BodyLong>
             <BodyLong spacing>
                 En måte å finne denne gruppen på er å sjekke på{' '}
@@ -51,10 +51,7 @@ function GroupFinder(): ReactElement {
                 </a>
                 .
             </BodyLong>
-            <BodyLong spacing>Dersom du ikke finner gruppen din der, kan du se alle dine ad-grupper her:</BodyLong>
-            <LinkButton href="/kom-i-gang/grupper" prefetch={false}>
-                Finn mine grupper
-            </LinkButton>
+            {/* NRK: Link to /kom-i-gang/grupper is hidden until it can show group names, see auth/ms-graph.ts */}
         </div>
     )
 }

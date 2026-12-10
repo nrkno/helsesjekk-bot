@@ -20,7 +20,7 @@ export function GlobalScoreGraph({ data }: Props): ReactElement {
             createScoreChart(
                 data,
                 samletScore
-                    ? [{ key: 'score', label: 'Samlet score' }]
+                    ? [{ key: 'score', label: 'Samlet resultat' }]
                     : Object.values(QuestionType).map((key) => ({ key, label: questionTypeToText(key) })),
             ),
         [data, samletScore],
@@ -29,9 +29,9 @@ export function GlobalScoreGraph({ data }: Props): ReactElement {
     return (
         <div className="w-full">
             <Switch checked={samletScore} onChange={(e) => setSamletScore(e.target.checked)}>
-                Samlet score
+                Samlet resultat
             </Switch>
-            <Chart definition={definition} height={420} ariaLabel="Score og antall svar for hele Nav per uke" />
+            <Chart definition={definition} height={420} ariaLabel="Score og antall svar for hele NRK per uke" />
         </div>
     )
 }

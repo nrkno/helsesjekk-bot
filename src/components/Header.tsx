@@ -16,7 +16,7 @@ export function Header(): ReactElement {
                     <Image className="w-auto" src={logo} alt="" aria-hidden width={64} />
                     <div className="pl-4">
                         <Heading size="large">Helsesjekk</Heading>
-                        <Detail>En helsesjekk-bot for ditt autonome team</Detail>
+                        <Detail>En helsesjekk-bot for måling av teamets helse</Detail>
                     </div>
                 </Link>
                 <div>
@@ -43,12 +43,7 @@ export function Header(): ReactElement {
                 </li>
                 <li>
                     <AkselNextLink className="no-underline hover:underline" href="/global-helse">
-                        Helse i Nav
-                    </AkselNextLink>
-                </li>
-                <li>
-                    <AkselNextLink className="no-underline hover:underline" href="/kom-i-gang/grupper">
-                        Mine grupper
+                        Helse i NRK
                     </AkselNextLink>
                 </li>
             </ul>

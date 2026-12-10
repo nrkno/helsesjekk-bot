@@ -1,112 +1,92 @@
 import { logger } from '@navikt/next-logger'
-import { validateToken, getToken } from '@navikt/oasis'
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 
 import { isLocal } from '../utils/env'
 import { raise } from '../utils/ts-utils'
 
-import { fakeToken } from './fake-token'
-import { getMembersOf } from './ms-graph'
+import { fakeMembersOfResponse } from './fake-members-of-response'
 
 /**
- * Validates the wonderwall token according to nais.io. Should only actually redirect if the token has expired.
+ * NRK: Authentication is handled by the SSO proxy in front of the ingress. It forwards the logged in user's email
+ * and Entra ID group ids as headers, so the app never sees a token.
+ *
+ * This is only safe as long as the app is not reachable without going through the SSO proxy, since the headers
+ * are trusted as-is.
+ */
+type ForwardedUser = {
+    name: string
+    email: string
+    groups: string[]
+}
+
+async function getForwardedUser(): Promise<ForwardedUser | null> {
+    if (isLocal) {
+        return {
+            name: 'Fake Fakesen',
+            email: 'fake.fakesen@nrk.no',
+            groups: fakeMembersOfResponse.value.map((group) => group.id),
+        }
+    }
+
+    const requestHeaders = await headers()
+    // The SSO proxy has been seen forwarding the same email twice, comma separated
+    const email = requestHeaders.get('x-forwarded-email')?.split(',')[0].trim()
+    if (!email) return null
+
+    const groups = (requestHeaders.get('x-forwarded-groups') ?? '')
+        .split(',')
+        .map((group) => group.trim())
+        .filter((group) => group.length > 0)
+
+    return {
+        name: email.split('@')[0].replaceAll('.', ' '),
+        email,
+        groups,
+    }
+}
+
+/**
+ * NRK: Login is enforced by the SSO proxy, so there is no token to validate. Kept with the upstream name to keep the
+ * call sites identical to upstream.
  */
 export async function validateWonderwallToken(redirectPath: string): Promise<void> {
-    const requestHeaders = await headers()
-
     if (isLocal) {
         logger.warn('Is running locally, skipping RSC auth')
         return
     }
 
-    const token = getToken(requestHeaders)
-    if (!token) {
-        logger.warn('Found no token, redirecting to login, why was this not picked up by middleware.ts?')
-        redirect(`/oauth2/login?redirect=${redirectPath}`)
+    if ((await getForwardedUser()) == null) {
+        logger.error(new Error(`No forwarded user on ${redirectPath}, is the SSO proxy configured on the ingress?`))
     }
-
-    const validationResult = await validateToken(token)
-    if (!validationResult.ok) {
-        if (validationResult.errorType !== 'token expired') {
-            logger.error(
-                new Error(
-                    `Invalid JWT token found (cause: ${validationResult.errorType} ${validationResult.error.message}, redirecting to login.`,
-                    { cause: validationResult.error },
-                ),
-            )
-        }
-
-        redirect(`/oauth2/login?redirect=${redirectPath}`)
-    }
-}
-
-export function getUserToken(headers: Headers): string {
-    if (isLocal) return fakeToken
-
-    return (
-        headers.get('authorization')?.replace('Bearer ', '') ??
-        raise(new Error('Tried to get token, but header is missing'))
-    )
 }
 
 export async function getUser(): Promise<{
     name: string
     email: string
 }> {
-    const token = getUserToken(await headers())
-    const jwt = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf8'))
+    const user = (await getForwardedUser()) ?? raise(new Error('Tried to get user, but forwarded headers are missing'))
 
     return {
-        name: jwt.name,
-        email: jwt.preferred_username,
+        name: user.name,
+        email: user.email,
     }
 }
 
 export async function getUsersGroups(): Promise<string[]> {
-    const membersOf = await getMembersOf()
+    const user =
+        (await getForwardedUser()) ?? raise(new Error('Tried to get groups, but forwarded headers are missing'))
 
-    if ('error' in membersOf) {
-        throw new Error(
-            `Failed to get groups for user, MS responded with ${membersOf.status} ${membersOf.statusText}`,
-            {
-                cause: membersOf.error,
-            },
-        )
-    }
-
-    if (membersOf['@odata.nextLink'] != null) {
-        const user = await getUser()
-        logger.error(
-            `Whops! A user (${user.email}) has more than max page groups (${membersOf.value.length}), time to implement pagination?`,
-        )
-    }
-
-    return membersOf.value.map((group) => group.id)
+    return user.groups
 }
 
 export async function isUserLoggedIn(): Promise<boolean> {
-    try {
-        await getUser()
-        return true
-    } catch {
-        return false
-    }
+    return (await getForwardedUser()) != null
 }
 
 export async function userHasAdGroup(groupId: string | null): Promise<boolean> {
     if (!groupId) return false
 
-    const membersOf = await getMembersOf()
+    const user = await getForwardedUser()
 
-    if ('error' in membersOf) {
-        throw new Error(
-            `Failed to get groups for user, MS responded with ${membersOf.status} ${membersOf.statusText}`,
-            {
-                cause: membersOf.error,
-            },
-        )
-    }
-
-    return membersOf.value.some((group) => group.id === groupId)
+    return user?.groups.includes(groupId) ?? false
 }

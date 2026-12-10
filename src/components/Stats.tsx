@@ -17,9 +17,9 @@ export function Stats(): ReactElement {
     return (
         <section aria-labelledby="stats-header" className="mt-16 max-w-prose">
             <Heading size="large" level="2">
-                Botten i Nav
+                Helsesjekken i NRK
             </Heading>
-            <Detail spacing>Noen interessante tall om botten i Nav</Detail>
+            <Detail spacing>Noen interessante tall om Helsesjekken i NRK</Detail>
             <Suspense fallback={<StatsSkeleton />}>
                 <StatsView />
             </Suspense>
