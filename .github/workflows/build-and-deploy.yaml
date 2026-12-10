@@ -5,13 +5,7 @@ on:
     branches:
       - nrk
   pull_request:
-    types: [labeled, synchronize, opened, reopened, ready_for_review]
-  workflow_dispatch:
-    inputs:
-      test:
-        description: 'Deploy to test'
-        type: boolean
-        default: false
+    types: [synchronize, opened, reopened, ready_for_review]
 
 permissions:
   id-token: write
@@ -23,8 +17,6 @@ jobs:
     name: Yarn install and build
     if: |
       (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
-      contains(github.event.pull_request.labels.*.name, 'test') ||
-      github.event_name == 'workflow_dispatch' ||
       github.ref == 'refs/heads/nrk'
     runs-on: arc-felles-nonprod
     env:
@@ -64,16 +56,13 @@ jobs:
     secrets: inherit
   deploy_to_test:
     name: Deploy to test
-    if: |
-      contains(github.event.pull_request.labels.*.name, 'test') ||
-      (github.event_name == 'workflow_dispatch' && inputs.test) ||
-      github.ref == 'refs/heads/nrk'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/nrk'
     needs: build_and_push_image
     uses: nrkno/innlogging-pipeline-templates/.github/workflows/build-and-deploy-kubernetes.yaml@main
     strategy:
       matrix:
         cluster:
-          - aks-inn-cdn-nonprod-eno
+          - aks-inn-cdn-nonprod-cse
     with:
       app-name: helsesjekk-bot
       cluster: ${{ matrix.cluster }}
