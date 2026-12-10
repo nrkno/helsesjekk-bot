@@ -1,1 +1,10 @@
-* @navikt/teamsykmelding
+# NRK: pipeline, build and deploy config must be approved by innlogging.
+# Replaces upstream's navikt/teamsykmelding ownership.
+/CODEOWNERS                   @nrkno/innlogging
+/.github/                     @nrkno/innlogging
+/Dockerfile                   @nrkno/innlogging
+/azure-devops-pipeline.yaml   @nrkno/innlogging
+/values.yaml                  @nrkno/innlogging
+/kubernetes.d/                @nrkno/innlogging
+/.yarnrc.yml                  @nrkno/innlogging
+/.yarn/                       @nrkno/innlogging
