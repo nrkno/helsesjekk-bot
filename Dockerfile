@@ -11,10 +11,13 @@ COPY yarn.lock /app/
 COPY prisma /app/prisma
 
 ENV NODE_ENV=production
-ARG GITHUB_PACKAGES_TOKEN=""
-ENV GITHUB_PACKAGES_TOKEN=$GITHUB_PACKAGES_TOKEN
+# NRK: .yarnrc.yml requires GITHUB_PACKAGES_TOKEN to be set. The real token is only mounted for
+# the install, so it never ends up in a layer. Local build:
+#   docker build --secret id=GITHUB_PACKAGES_TOKEN,env=GITHUB_PACKAGES_TOKEN .
+ENV GITHUB_PACKAGES_TOKEN=""
 
-RUN yarn workspaces focus -A --production
+RUN --mount=type=secret,id=GITHUB_PACKAGES_TOKEN,required=true \
+    GITHUB_PACKAGES_TOKEN="$(cat /run/secrets/GITHUB_PACKAGES_TOKEN)" yarn workspaces focus -A --production
 RUN yarn prisma:generate
 
 FROM node:20-alpine AS runner
@@ -42,8 +45,8 @@ ARG SRC_PATH=.next
 COPY $SRC_PATH /app/.next
 
 ENV NODE_ENV=production
-ARG GITHUB_PACKAGES_TOKEN=""
-ENV GITHUB_PACKAGES_TOKEN=$GITHUB_PACKAGES_TOKEN
+# NRK: yarn only needs the variable to exist at runtime, it never installs anything
+ENV GITHUB_PACKAGES_TOKEN=""
 ENV AZURE_APP_CLIENT_ID='dummy-value'
 ENV AZURE_APP_CLIENT_SECRET='dummy-value'
 ENV AZURE_OPENID_CONFIG_TOKEN_ENDPOINT='dummy-value'
