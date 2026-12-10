@@ -1,11 +1,12 @@
 'use client'
 
-import React, { ReactElement, useState } from 'react'
-import { useParams } from 'next/navigation'
-import { getYear } from 'date-fns'
-import { Button, Select, Tooltip, Heading, BodyShort, Detail } from '@navikt/ds-react'
 import { PencilIcon, PersonTallShortIcon, XMarkIcon, PadlockLockedIcon } from '@navikt/aksel-icons'
+import { Button, Select, Tooltip, Heading, BodyShort, Detail } from '@navikt/ds-react'
+import { getYear } from 'date-fns'
+import { useParams } from 'next/navigation'
+import React, { ReactElement, useState } from 'react'
 
+import { dayIndexToDay, getNowInNorway, getWeekNumber } from '../../utils/date'
 import {
     Frequency,
     getRelevantWeeks,
@@ -13,7 +14,6 @@ import {
     nextOccurenceText,
     nextOccurrence,
 } from '../../utils/frequency'
-import { dayIndexToDay, getNowInNorway, getWeekNumber } from '../../utils/date'
 import { cn } from '../../utils/tw-utils'
 
 import { editFrequency } from './actions'
@@ -27,11 +27,11 @@ type Props = {
     hasActiveAsk: boolean
 }
 
-function EditableStatus({ teamId, frequency, weekSkew, postDay, postHour, hasActiveAsk }: Props): ReactElement {
+export function EditableStatus({ teamId, frequency, weekSkew, postDay, postHour, hasActiveAsk }: Props): ReactElement {
     const [edit, setEdit] = useState(false)
 
     return (
-        <div className="p-3 bg-bg-subtle rounded my-4 relative">
+        <div className="p-3 bg-ax-bg-neutral-soft rounded-sm my-4 relative">
             {!edit ? (
                 <FrequencyStatus frequency={frequency} weekSkew={weekSkew} postDay={postDay} postHour={postHour} />
             ) : (
@@ -50,21 +50,23 @@ function EditableStatus({ teamId, frequency, weekSkew, postDay, postHour, hasAct
                 </Tooltip>
             ) : edit ? (
                 <Button
+                    data-color="neutral"
                     className="absolute top-2 right-2"
                     icon={<XMarkIcon />}
                     title="Lukk redigering"
                     onClick={() => setEdit(false)}
                     size="xsmall"
-                    variant="tertiary-neutral"
+                    variant="tertiary"
                 />
             ) : (
                 <Button
+                    data-color="neutral"
                     className="absolute top-2 right-2"
                     icon={<PencilIcon />}
                     title="Rediger frekvens"
                     onClick={() => setEdit(true)}
                     size="small"
-                    variant="tertiary-neutral"
+                    variant="tertiary"
                 />
             )}
         </div>
@@ -134,6 +136,7 @@ function EditableFrequencyForm({
                     label="Frekvens"
                     name="frequency"
                     className="grow"
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus
                     autoFocus
                     value={newFrequency}
                     onChange={(e) => {
@@ -159,7 +162,7 @@ function EditableFrequencyForm({
                         {newFrequency > 3 && <option value="3">+3</option>}
                     </Select>
                 )}
-                <Button type="submit" variant="secondary-neutral">
+                <Button data-color="neutral" type="submit" variant="secondary">
                     Lagre
                 </Button>
             </div>
@@ -185,8 +188,8 @@ function WeeksToPostGrid({ frequency, offset }: { frequency: number; offset: num
                 {allWeeks.map((week) => (
                     <div
                         key={week}
-                        className={cn('border rounded flex items-center justify-center text-xs transition-colors', {
-                            'bg-green-200': relevantWeeks.includes(week),
+                        className={cn('border rounded-sm flex items-center justify-center text-xs transition-colors', {
+                            'bg-ax-success-300': relevantWeeks.includes(week),
                             'border-2 border-dotted': week === currentWeek,
                         })}
                     >
@@ -199,17 +202,15 @@ function WeeksToPostGrid({ frequency, offset }: { frequency: number; offset: num
                 {nextYear.map((week) => (
                     <div
                         key={week}
-                        className={cn('border rounded flex items-center justify-center text-xs transition-colors', {
-                            'bg-green-200': relevantWeeks.includes(week),
+                        className={cn('border rounded-sm flex items-center justify-center text-xs transition-colors', {
+                            'bg-ax-success-300': relevantWeeks.includes(week),
                         })}
                     >
                         {week}
                     </div>
                 ))}
-                <div className="border rounded flex items-center justify-center text-xs">...</div>
+                <div className="border rounded-sm flex items-center justify-center text-xs">...</div>
             </div>
         </div>
     )
 }
-
-export default EditableStatus

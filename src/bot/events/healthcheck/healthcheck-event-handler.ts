@@ -1,15 +1,20 @@
 import * as R from 'remeda'
 
-import { App } from '../../app'
-import { MessageActions } from '../../messages/message-builder'
-import { answerFromJsonb } from '../../../questions/jsonb-utils'
 import { getTeam, getActiveAsk, getAsked, answerQuestions, getAnswer } from '../../../db'
-import { updateResponseCount } from '../../messages/message-poster'
+import { answerFromJsonb } from '../../../questions/jsonb-utils'
+import { App } from '../../app'
 import { botLogger } from '../../bot-logger'
+import { MessageActions } from '../../messages/message-builder'
+import { updateResponseCount } from '../../messages/message-poster'
 
 import { createHealthCheckModal, getIdValueFromAnswer, HealthcheckModalActions } from './healthcheck-modal-builder'
 
 export function configureHealthCheckEventsHandler(app: App): void {
+    // User clicks the link to the graph, only needs to ack
+    app.action(MessageActions.LinkButtonClicked, async ({ ack }) => {
+        await ack()
+    })
+
     // User clicks fill out helsesjekk button, so we open the modal with the form
     app.action(MessageActions.FillButtonClicked, async ({ ack, action, body, client }) => {
         botLogger.info(`User clicked fill out helsesjekk button, opening modal`)
@@ -36,7 +41,7 @@ export function configureHealthCheckEventsHandler(app: App): void {
 
             await client.chat.postEphemeral({
                 channel: channelId,
-                text: ':tennepaadass2: Det ser ut som du svarer på et spørsmål som aldri er spurt. :meow-shocked: Kan du ta kontakt i <#C04LG229SE7>? :smile:',
+                text: ':warning: Det ser ut som du svarer på et spørsmål som aldri er spurt. :meow_shocked: Kan du ta kontakt i <#C07TCLY8T2Q>? :smile:',
                 user: userId,
             })
             return
@@ -59,8 +64,8 @@ export function configureHealthCheckEventsHandler(app: App): void {
             view.state.values,
             R.values(),
             R.map(R.prop('radio-button-group-answer')),
-            R.filter((it) => it.selected_option != null),
-            R.map((it) => it.selected_option?.value ?? ''),
+            R.filter((it) => it?.selected_option != null),
+            R.map((it) => it?.selected_option?.value ?? ''),
             R.map(getIdValueFromAnswer),
             R.filter(([, value]) => value !== 'not-applicable'),
         )
@@ -73,7 +78,7 @@ export function configureHealthCheckEventsHandler(app: App): void {
         if (team == null || asked == null) {
             await client.chat.postEphemeral({
                 channel: channelId,
-                text: ':tennepaadass2: Det ser ut som du svarer på et spørsmål som aldri er spurt. :meow-shocked: Kan du ta kontakt i <#C04LG229SE7>? :smile:',
+                text: ':warning: Det ser ut som du svarer på et spørsmål som aldri er spurt. :meow_shocked: Kan du ta kontakt i <#C07TCLY8T2Q>? :smile:',
                 user: userId,
             })
             return ack({

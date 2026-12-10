@@ -1,6 +1,10 @@
-import { Answer, Asked } from '@prisma/client'
-
 import { QuestionType } from '../safe-types'
+
+import { answer, asked, team } from './drizzle/schema'
+
+export type Team = typeof team.$inferSelect
+export type Asked = typeof asked.$inferSelect
+export type Answer = typeof answer.$inferSelect
 
 export enum Day {
     MONDAY = 0,

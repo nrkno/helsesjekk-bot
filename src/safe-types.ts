@@ -1,5 +1,10 @@
 export enum QuestionType {
     TEAM_HEALTH = 'TEAM_HEALTH',
+    SECTION_HEALTH = 'SECTION_HEALTH',
+    GROUP_HEALTH = 'GROUP_HEALTH',
+    ME = 'ME',
+    SURROUNDINGS = 'SURROUNDINGS',
+    TEMPERATURE = 'TEMPERATURE',
     SPEED = 'SPEED',
     TECH = 'TECH',
     OTHER = 'OTHER',
@@ -42,6 +47,7 @@ export type QuestionScorePerWeek = {
         questionId: string
         question: string
         answers: Record<AnswerLevel, string>
+        isCurrent: boolean
     }
     scoring: QuestionScoring[]
 }

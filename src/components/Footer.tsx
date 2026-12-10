@@ -1,14 +1,14 @@
-import React, { ReactElement } from 'react'
-import Image from 'next/image'
 import { Heading, BodyShort } from '@navikt/ds-react'
+import Image from 'next/image'
+import React, { ReactElement } from 'react'
 
 import logo from '../images/logo.png'
 
-function Footer(): ReactElement {
+export function Footer(): ReactElement {
     return (
-        <footer className="border-t border-t-border-subtle mt-4 p-4 flex">
+        <footer className="border-t border-t-ax-border-neutral-subtle mt-4 p-4 flex">
             <Image
-                className="object-contain grayscale hover:grayscale-0 transition-all hidden sm:block"
+                className="object-contain grayscale hover:grayscale-0 transition-all hidden ax-sm:block"
                 src={logo}
                 alt=""
                 aria-hidden
@@ -17,7 +17,7 @@ function Footer(): ReactElement {
             />
             <div className="pl-4 mt-4">
                 <Heading size="medium" level="2">
-                    Helsesjekk er basert på åpen kildekode originalt utviklet av NAV. For NRK er utvikling og
+                    Helsesjekk er basert på åpen kildekode originalt utviklet av Nav. For NRK er utvikling og
                     vedlikehold gjort av Påloggingsteamet.
                 </Heading>
                 <BodyShort>
@@ -40,5 +40,3 @@ function Footer(): ReactElement {
         </footer>
     )
 }
-
-export default Footer

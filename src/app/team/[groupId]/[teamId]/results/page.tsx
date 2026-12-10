@@ -1,18 +1,18 @@
-import * as R from 'remeda'
-import React, { ReactElement, Suspense } from 'react'
+import { Heading, Skeleton, BodyLong, Detail, BodyShort } from '@navikt/ds-react'
 import { getYear } from 'date-fns'
 import { Metadata } from 'next'
-import { Heading, Skeleton, BodyLong, Detail, BodyShort } from '@navikt/ds-react'
+import React, { ReactElement, Suspense } from 'react'
+import * as R from 'remeda'
 
-import { TeamNotAccesible, TeamNotFound } from '../../../../../components/errors/ErrorMessages'
 import { userHasAdGroup } from '../../../../../auth/authentication'
-import BackLink from '../../../../../components/core/BackLink'
+import { BackLink } from '../../../../../components/core/BackLink'
+import { TeamNotAccesible, TeamNotFound } from '../../../../../components/errors/ErrorMessages'
 import { getTeamByAdGroupAndTeamId } from '../../../../../db'
 import { getTeamsScoredAsks } from '../../../../../db/score'
-import { getWeekNumber } from '../../../../../utils/date'
 import { ScoredAsk } from '../../../../../metrics/metrics'
-import { questionTypeToText } from '../../../../../utils/asked'
 import { QuestionType } from '../../../../../safe-types'
+import { questionTypeToText } from '../../../../../utils/asked'
+import { getWeekNumber } from '../../../../../utils/date'
 import { scoreToEmoji } from '../../../../../utils/score'
 import { createPermalink } from '../../../../../utils/slack'
 
@@ -21,15 +21,9 @@ export const metadata: Metadata = {
     description: 'Alle resultater for ditt team',
 }
 
-type Props = {
-    params: {
-        groupId: string
-        teamId: string
-    }
-}
-
-async function Page({ params }: Props): Promise<ReactElement> {
-    const team = await getTeamByAdGroupAndTeamId(params.groupId, params.teamId)
+async function Page({ params }: PageProps<'/team/[groupId]/[teamId]/results'>): Promise<ReactElement> {
+    const pageParams = await params
+    const team = await getTeamByAdGroupAndTeamId(pageParams.groupId, pageParams.teamId)
     if (!team) {
         return (
             <div>
@@ -50,7 +44,7 @@ async function Page({ params }: Props): Promise<ReactElement> {
 
     return (
         <div>
-            <BackLink href={`/team/${params.groupId}/${params.teamId}`} />
+            <BackLink href={`/team/${pageParams.groupId}/${pageParams.teamId}`} />
             <Heading size="large">Alle resultater for {team.name}</Heading>
             <Heading size="medium" level="3">
                 Tidligere spørringer
@@ -129,7 +123,7 @@ function ScoredAskView({
     const hasOptionalQuestion = ask.scoredQuestions.some((it) => it.optional)
 
     return (
-        <div className="bg-bg-subtle rounded p-4 grow max-w-sm">
+        <div className="bg-ax-bg-neutral-soft rounded-sm p-4 grow max-w-sm">
             <Heading size="medium" level="4">
                 Uke {getWeekNumber(ask.timestamp)} {getYear(ask.timestamp)}
             </Heading>
@@ -193,7 +187,7 @@ function ScoredAskView({
                     href={createPermalink(channelId, ask.messageTs)}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-gray-800 hover:underline"
+                    className="text-ax-neutral-900 hover:underline"
                 >
                     Gå til spørring (Slack)
                 </a>

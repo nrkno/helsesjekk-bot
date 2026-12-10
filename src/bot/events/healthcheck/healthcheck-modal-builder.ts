@@ -1,12 +1,12 @@
 import { Block, KnownBlock } from '@slack/types'
-import { InputBlock, ModalView, Option } from '@slack/bolt'
+import { InputBlock, ModalView, Option } from '@slack/types'
 import { groupBy } from 'remeda'
 
 import { AnswerLevel, Team, Asked, QuestionAnswer } from '../../../db'
 import { questionsFromJsonb } from '../../../questions/jsonb-utils'
-import { addIf, addIfArray, plainHeader, textSection } from '../modal-utils'
-import { questionTypeToText } from '../../../utils/asked'
 import { Question, QuestionType } from '../../../safe-types'
+import { questionTypeToText } from '../../../utils/asked'
+import { addIf, addIfArray, plainHeader, textSection } from '../modal-utils'
 
 export const HealthcheckModalActions = {
     modalSubmit: 'helsesjekk_form_modal-submit',
@@ -50,6 +50,26 @@ export function createHealthCheckModalBlocks(
         ...addIfArray(grouped.TEAM_HEALTH, (teamHealth) => [
             plainHeader(questionTypeToText(QuestionType.TEAM_HEALTH)),
             ...teamHealth.map((question) => createSelectSectionBlock(question, existingAnswers)),
+        ]),
+        ...addIfArray(grouped.ME, (me) => [
+            plainHeader(questionTypeToText(QuestionType.ME)),
+            ...me.map((question) => createSelectSectionBlock(question, existingAnswers)),
+        ]),
+        ...addIfArray(grouped.GROUP_HEALTH, (me) => [
+            plainHeader(questionTypeToText(QuestionType.GROUP_HEALTH)),
+            ...me.map((question) => createSelectSectionBlock(question, existingAnswers)),
+        ]),
+        ...addIfArray(grouped.SECTION_HEALTH, (me) => [
+            plainHeader(questionTypeToText(QuestionType.SECTION_HEALTH)),
+            ...me.map((question) => createSelectSectionBlock(question, existingAnswers)),
+        ]),
+        ...addIfArray(grouped.TEMPERATURE, (me) => [
+            plainHeader(questionTypeToText(QuestionType.TEMPERATURE)),
+            ...me.map((question) => createSelectSectionBlock(question, existingAnswers)),
+        ]),
+        ...addIfArray(grouped.SURROUNDINGS, (surroundings) => [
+            plainHeader(questionTypeToText(QuestionType.SURROUNDINGS)),
+            ...surroundings.map((question) => createSelectSectionBlock(question, existingAnswers)),
         ]),
         ...addIfArray(grouped.SPEED, (speed) => [
             plainHeader(questionTypeToText(QuestionType.SPEED)),

@@ -1,7 +1,7 @@
 trigger:
   branches:
     include:
-    - nrk
+      - nrk
 
 resources:
   repositories:
@@ -12,38 +12,38 @@ resources:
       ref: main
 
 pool:
-  name: "Innlogging"
+  name: 'Innlogging'
 
 variables:
   - template: variables.yml@templateRepo
   - name: versionPrefix
-    value: "0.0.1"
+    value: '0.0.1'
 
 stages:
   - stage: HelsesjekkBot
     jobs:
       - template: azure-devops-build-deploy-kubernetes.yaml@templateRepo
         parameters:
-          dotnet: 
+          dotnet:
             enabled: false
-          nodeVersion: "20.x"
+          nodeVersion: '24.x'
           pnpm:
-            - script: npm install --global yarn
-              displayName: "NPM install Yarn"
-            - script: yarn install
-              displayName: "Yarn install"
+            - script: corepack enable
+              displayName: 'Enable corepack'
+            - script: yarn install --immutable
+              displayName: 'Yarn install'
               env:
                 GITHUB_PACKAGES_TOKEN: $(GITHUB_PACKAGES_TOKEN)
-            # - script: yarn lint
-            #   displayName: "Yarn lint"
-            #   env:
-            #     GITHUB_PACKAGES_TOKEN: $(GITHUB_PACKAGES_TOKEN)
+            - script: yarn next typegen
+              displayName: 'Generate Next.js types'
+            - script: yarn lint
+              displayName: 'Yarn lint'
+            - script: yarn tsc
+              displayName: 'Typecheck'
             - script: yarn build
-              displayName: "Yarn build"
+              displayName: 'Yarn build'
               env:
-                GITHUB_PACKAGES_TOKEN: $(GITHUB_PACKAGES_TOKEN)
                 NEXT_PUBLIC_ENVIRONMENT: production
-          extraDockerBuildArguments: "--build-arg GITHUB_PACKAGES_TOKEN='$(GITHUB_PACKAGES_TOKEN)'"
           environments:
             - name: test
               deployToEnvironment: true

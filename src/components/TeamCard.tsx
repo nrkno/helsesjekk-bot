@@ -1,20 +1,22 @@
-import React, { ReactElement } from 'react'
-import Link from 'next/link'
-import { BodyShort, Detail, Heading, LinkPanel, Tooltip } from '@navikt/ds-react'
+'use client'
+
 import { GavelIcon, QuestionmarkIcon } from '@navikt/aksel-icons'
+import { BodyShort, Detail, Heading, Tooltip } from '@navikt/ds-react'
+import React, { ReactElement } from 'react'
 
 import { Team } from '../db'
 import { dayIndexToDay } from '../utils/date'
 
+import { AkselNextLinkPanel } from './core/AkselNextLinkPanel'
 import { InactiveDot, PingDot } from './core/Dots'
 
 type Props = {
     team: Team
 }
 
-function TeamCard({ team }: Props): ReactElement {
+export function TeamCard({ team }: Props): ReactElement {
     return (
-        <LinkPanel as={Link} href={`/team/${team.assosiatedGroup}/${team.id}`} className="sm:max-w-sm grow relative">
+        <AkselNextLinkPanel href={`/team/${team.assosiatedGroup}/${team.id}`} className="sm:max-w-sm grow relative">
             <Tooltip content={`Teamet er ${team.active ? 'aktivt' : 'deaktivert'}`}>
                 <div className="flex gap-3 items-center">
                     {team.active ? <PingDot /> : <InactiveDot />}
@@ -41,8 +43,6 @@ function TeamCard({ team }: Props): ReactElement {
                     </BodyShort>
                 </div>
             </div>
-        </LinkPanel>
+        </AkselNextLinkPanel>
     )
 }
-
-export default TeamCard

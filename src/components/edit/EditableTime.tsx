@@ -1,10 +1,10 @@
 'use client'
 
-import * as R from 'remeda'
-import React, { ReactElement } from 'react'
-import { useParams } from 'next/navigation'
-import { Button, Select, Heading, BodyShort } from '@navikt/ds-react'
 import { PencilIcon, QuestionmarkIcon, GavelIcon, XMarkIcon } from '@navikt/aksel-icons'
+import { Button, Select, Heading, BodyShort } from '@navikt/ds-react'
+import { useParams } from 'next/navigation'
+import React, { ReactElement } from 'react'
+import * as R from 'remeda'
 
 import { dayIndexToDay } from '../../utils/date'
 
@@ -17,12 +17,12 @@ type Props = {
     day: number
 }
 
-function EditableTime({ teamId, type, hour, day }: Props): ReactElement {
+export function EditableTime({ teamId, type, hour, day }: Props): ReactElement {
     const params = useParams<{ groupId: string }>()
     const [edit, setEdit] = React.useState(false)
 
     return (
-        <div className="p-3 bg-bg-subtle rounded my-4 relative">
+        <div className="p-3 bg-ax-bg-neutral-soft rounded-sm my-4 relative">
             {!edit && (
                 <div>
                     <div className="flex gap-1 items-center">
@@ -34,12 +34,13 @@ function EditableTime({ teamId, type, hour, day }: Props): ReactElement {
                             {dayIndexToDay(day)} kl. {hour}:00
                         </BodyShort>
                         <Button
+                            data-color="neutral"
                             className="absolute top-2 right-2"
                             icon={<PencilIcon />}
                             title="Rediger tidspunkt"
                             onClick={() => setEdit(true)}
                             size="small"
-                            variant="tertiary-neutral"
+                            variant="tertiary"
                         />
                     </div>
                 </div>
@@ -53,7 +54,14 @@ function EditableTime({ teamId, type, hour, day }: Props): ReactElement {
                         }}
                         className="flex gap-2 items-end"
                     >
-                        <Select label="Dag" name="day" className="grow" defaultValue={day} autoFocus>
+                        <Select
+                            label="Dag"
+                            name="day"
+                            className="grow"
+                            defaultValue={day}
+                            // oxlint-disable-next-line jsx-a11y/no-autofocus
+                            autoFocus
+                        >
                             {R.range(0, 7).map((it) => (
                                 <option key={it} value={it}>
                                     {dayIndexToDay(it)}
@@ -67,17 +75,18 @@ function EditableTime({ teamId, type, hour, day }: Props): ReactElement {
                                 </option>
                             ))}
                         </Select>
-                        <Button type="submit" variant="secondary-neutral">
+                        <Button data-color="neutral" type="submit" variant="secondary">
                             Lagre
                         </Button>
                     </form>
                     <Button
+                        data-color="neutral"
                         className="absolute top-2 right-2"
                         icon={<XMarkIcon />}
                         title="Lukk redigering"
                         onClick={() => setEdit(false)}
                         size="xsmall"
-                        variant="tertiary-neutral"
+                        variant="tertiary"
                     />
                 </>
             )}
@@ -92,5 +101,3 @@ function Icon({ type }: { type: Props['type'] }): ReactElement {
         return <GavelIcon aria-hidden />
     }
 }
-
-export default EditableTime

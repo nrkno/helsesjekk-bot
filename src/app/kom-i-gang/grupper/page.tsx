@@ -1,11 +1,11 @@
+import { Alert, Detail, Heading, Skeleton, BodyLong } from '@navikt/ds-react'
+import { Metadata } from 'next'
 import React, { ReactElement, Suspense } from 'react'
 import * as R from 'remeda'
-import { Metadata } from 'next'
-import { Alert, Detail, Heading, Skeleton, BodyLong } from '@navikt/ds-react'
 
-import { getUserInfo } from '../../../auth/userInfo'
-import BackLink from '../../../components/core/BackLink'
-import SortableGroups from '../../../components/groups/SortableGroups'
+import { getMembersOf } from '../../../auth/ms-graph'
+import { BackLink } from '../../../components/core/BackLink'
+import { SortableGroups } from '../../../components/groups/SortableGroups'
 
 export const metadata: Metadata = {
     title: 'Helsesjekk | Dine grupper',
@@ -37,26 +37,26 @@ async function Page(): Promise<ReactElement> {
 }
 
 async function UserAdGroups(): Promise<ReactElement> {
-    const userInfo = await getUserInfo()
+    const membersOf = await getMembersOf()
 
-    if ('error' in userInfo) {
-        return <UserGroupsError error={userInfo} />
+    if ('error' in membersOf) {
+        return <UserGroupsError error={membersOf} />
     }
 
     return (
         <div>
             <Heading size="large" spacing>
-                Dine grupper ({userInfo.groups.length})
+                Dine grupper ({membersOf.value.length})
             </Heading>
             <SortableGroups
                 groups={R.pipe(
-                    userInfo.groups,
-                    R.map((groupId) => ({
-                        id: groupId,
-                        displayName: 'Støtte for gruppenavn kommer senere',
-                        description: 'Støtte for gruppebeskrivelse kommer senere',
-                    })),
+                    membersOf.value,
                     R.sortBy([(it) => (it.displayName ?? '').toLowerCase().includes('team'), 'desc']),
+                    R.map((it) => ({
+                        id: it.id,
+                        displayName: it.displayName ?? 'Gruppe uten navn',
+                        description: it.description ?? 'Gruppe uten beskrivelse',
+                    })),
                 )}
             />
         </div>

@@ -4,22 +4,22 @@ appName: helsesjekk-bot
 appPort: 3000
 
 annotations:
-  alertThreshold: "50%"
-  documentationURL: "https://github/nrkno/helsesjekk-bot"
-  githubRepo: "https://github/nrkno/helsesjekk-bot"
-  slackContact: "#innlogging"
-  slackNotification: ""
-  onCallNotifications: "disabled"
+  alertThreshold: '50%'
+  documentationURL: 'https://github.com/nrkno/helsesjekk-bot'
+  githubRepo: 'https://github.com/nrkno/helsesjekk-bot'
+  slackContact: '#innlogging'
+  slackNotification: ''
+  onCallNotifications: 'disabled'
   criticality: 4
 
 resources:
   test:
     limits:
-      cpu: "256m"
-      memory: "512Mi"
+      cpu: '256m'
+      memory: '512Mi'
     requests:
-      cpu: "128m"
-      memory: "512Mi"
+      cpu: '128m'
+      memory: '512Mi'
 
 replicas:
   test: 1
@@ -30,23 +30,23 @@ autoScaling:
 
 readinessProbe:
   enabled: true
-  probeType: "http"
+  probeType: 'http'
   failureThreshold: 3
   initialDelaySeconds: 15
-  path: "/api/internal/is_ready"
+  path: '/api/internal/is_ready'
   periodSeconds: 5
   successThreshold: 2
   timeoutSeconds: 1
 
 livenessProbe:
   enabled: true
-  probeType: "http"
+  probeType: 'http'
   failureThreshold: 3
   initialDelaySeconds: 15
-  path: "/api/internal/is_alive"
+  path: '/api/internal/is_alive'
   periodSeconds: 5
   successThreshold: 2
-  timeoutSeconds: 1  
+  timeoutSeconds: 1
 
 startupProbe:
   enabled: false
@@ -58,8 +58,8 @@ ingress:
 nrknoIngress:
   enabled: true
   ssoEnabled: true
-  nrknoAliasName: "helsesjekken"
-  dnsZone: "int.nrk.no"
+  nrknoAliasName: 'helsesjekken'
+  dnsZone: 'int.nrk.no'
 
 environmentVariables:
   - name: NAIS_DATABASE_HELSESJEKK_BOT_HELSESJEKK_BOT_URL
@@ -82,5 +82,3 @@ environmentVariables:
       secretKeyRef:
         name: helsesjekk-slack
         key: app-token
-  - name: PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK
-    value: "true"

@@ -1,9 +1,9 @@
 'use client'
 
-import React, { ReactElement } from 'react'
-import { useParams } from 'next/navigation'
-import { Button, TextField, BodyShort, Heading } from '@navikt/ds-react'
 import { PencilIcon, PersonTallShortIcon, XMarkIcon } from '@navikt/aksel-icons'
+import { Button, TextField, BodyShort, Heading } from '@navikt/ds-react'
+import { useParams } from 'next/navigation'
+import React, { ReactElement } from 'react'
 
 import { editTeamName } from './actions'
 
@@ -12,12 +12,12 @@ type Props = {
     name: string
 }
 
-function EditableTeamName({ teamId, name }: Props): ReactElement {
+export function EditableTeamName({ teamId, name }: Props): ReactElement {
     const params = useParams<{ groupId: string }>()
     const [edit, setEdit] = React.useState(false)
 
     return (
-        <div className="p-3 bg-bg-subtle rounded my-4 relative">
+        <div className="p-3 bg-ax-bg-neutral-soft rounded-sm my-4 relative">
             {!edit && (
                 <div>
                     <div className="flex gap-1 items-center">
@@ -27,12 +27,13 @@ function EditableTeamName({ teamId, name }: Props): ReactElement {
                     <div className="flex gap-2">
                         <BodyShort>{name}</BodyShort>
                         <Button
+                            data-color="neutral"
                             className="absolute top-2 right-2"
                             icon={<PencilIcon />}
                             title="Rediger team navn"
                             onClick={() => setEdit(true)}
                             size="small"
-                            variant="tertiary-neutral"
+                            variant="tertiary"
                         />
                     </div>
                 </div>
@@ -51,6 +52,7 @@ function EditableTeamName({ teamId, name }: Props): ReactElement {
                             className="grow"
                             label="Nytt team navn"
                             defaultValue={name}
+                            // oxlint-disable-next-line jsx-a11y/no-autofocus
                             autoFocus
                             onKeyUp={(e) => {
                                 if (e.keyCode === 27) {
@@ -58,22 +60,21 @@ function EditableTeamName({ teamId, name }: Props): ReactElement {
                                 }
                             }}
                         />
-                        <Button type="submit" variant="secondary-neutral">
+                        <Button data-color="neutral" type="submit" variant="secondary">
                             Lagre
                         </Button>
                     </form>
                     <Button
+                        data-color="neutral"
                         className="absolute top-2 right-2"
                         icon={<XMarkIcon />}
                         title="Lukk redigering"
                         onClick={() => setEdit(false)}
                         size="xsmall"
-                        variant="tertiary-neutral"
+                        variant="tertiary"
                     />
                 </>
             )}
         </div>
     )
 }
-
-export default EditableTeamName

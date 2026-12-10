@@ -1,16 +1,17 @@
-import { Block, KnownBlock } from '@slack/types'
-import { Answer, Asked, Team } from '@prisma/client'
+import type { Block, KnownBlock } from '@slack/types'
 import * as R from 'remeda'
 
-import { dayIndexToDay, getWeekNumber } from '../../utils/date'
-import { ScoredAsk, ScoredQuestion } from '../../metrics/metrics'
-import { plainHeader, textSection } from '../events/modal-utils'
-import { questionTypeToText } from '../../utils/asked'
-import { scoreToEmoji } from '../../utils/score'
+import type { Team, Asked, Answer } from '../../db'
+import type { ScoredAsk, ScoredQuestion } from '../../metrics/metrics'
 import { QuestionType } from '../../safe-types'
+import { questionTypeToText } from '../../utils/asked'
+import { dayIndexToDay, getWeekNumber } from '../../utils/date'
+import { scoreToEmoji } from '../../utils/score'
+import { addIf, plainHeader, textSection } from '../events/modal-utils'
 
 export const MessageActions = {
     FillButtonClicked: 'open_health_check_modal-action',
+    LinkButtonClicked: 'open_graph_link_message-action',
 }
 
 /**
@@ -33,7 +34,7 @@ export function createRootPostBlocks(teamName: string, dateForWeek: Date, invali
             type: 'section',
             text: {
                 type: 'mrkdwn',
-                text: 'Alle på teamet inviteres til å svare på noen spørsmål for å dele hvordan de føler tilstanden på teamet er. Svarene gis i trafikklys-format.\n\n🟢 Bra! \n🟡 Middels \n🔴 Dårlig ',
+                text: 'Du inviteres til å svare på noen raske spørsmål om hvordan du opplever tilstanden. Svarene gis i trafikklysformat.',
             },
         },
         !invalid
@@ -99,6 +100,24 @@ export function createScoreBlocks(
 
     return [
         plainHeader(`Helsesjekkresultat for team ${team.name} i uke ${getWeekNumber(asked.timestamp)}`),
+        ...addIf(team.assosiatedGroup != null, () => ({
+            type: 'section',
+            text: {
+                type: 'mrkdwn',
+                text: 'Du kan se utviklingen over tid i Helsesjekk Dashboard',
+            },
+            accessory: {
+                type: 'button',
+                text: {
+                    type: 'plain_text',
+                    text: 'Helsegraf',
+                    emoji: true,
+                },
+                value: 'helsesjekk-link-button',
+                url: `https://test-helsesjekken.int.nrk.no/team/${team.assosiatedGroup}/${team.id}/graph`,
+                action_id: MessageActions.LinkButtonClicked,
+            },
+        })),
         {
             type: 'section',
             text: {
@@ -151,7 +170,7 @@ function createScoreMrkdwn(scoredAsk: ScoredAsk, previousScoredAsk: ScoredAsk | 
     const grouped = R.pipe(scoredAsk.scoredQuestions, R.groupBy(R.prop('type')), R.entries())
 
     const createScoreLine = (question: ScoredQuestion): string => {
-        const optionalQuestionMarker = question.optional ? ` _(${question.answerCount}\*)_` : ''
+        const optionalQuestionMarker = question.optional ? ` _(${question.answerCount}*)_` : ''
         if (question.score === 0) {
             return `:warning: *${question.question}*${optionalQuestionMarker}: _Ikke nok svar_`
         }

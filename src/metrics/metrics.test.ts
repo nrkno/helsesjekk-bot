@@ -1,10 +1,13 @@
-import { describe, expect, test } from 'bun:test'
-import type { Answer } from '@prisma/client'
+import { describe, expect, test, vi } from 'vitest'
 
-import { AnswerLevel, AskedWithAnswers, QuestionAnswer } from '../db'
-import { questionsToJsonb } from '../questions/jsonb-utils'
+vi.mock('../db/drizzle/db.ts', () => ({
+    drizzle: () => null,
+}))
+
 import { testQuestions } from '../../tests/data'
 import { addIf } from '../bot/events/modal-utils'
+import { AnswerLevel, AskedWithAnswers, QuestionAnswer, Answer } from '../db'
+import { questionsToJsonb } from '../questions/jsonb-utils'
 
 import { scoreAsked } from './metrics'
 
