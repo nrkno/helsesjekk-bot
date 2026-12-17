@@ -9,8 +9,10 @@ export interface UserInfo {
 
 export const getUserInfo = (): UserInfo | { error: string; status?: number; statusText?: string } => {
     const requestHeaders = headers()
-    const forwardedEmail = requestHeaders.get('x-forwarded-email') || ''
-    const forwardedGroups = requestHeaders.get('x-forwarded-groups') || ''
+    // NRK: The cluster SSO (auth.nrk.no) sends X-Auth-Request-*. X-Forwarded-* is set by middleware.ts for local dev.
+    const forwardedEmail = requestHeaders.get('x-auth-request-email') || requestHeaders.get('x-forwarded-email') || ''
+    const forwardedGroups =
+        requestHeaders.get('x-auth-request-groups') || requestHeaders.get('x-forwarded-groups') || ''
     if (forwardedEmail === '' || forwardedGroups === '') {
         logger.error(new Error('Azure EntraID email or groups was not forwarded correctly'))
         return { error: 'Azure EntraID email or groups was not forwarded correctly' }
