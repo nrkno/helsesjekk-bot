@@ -29,11 +29,14 @@ async function getForwardedUser(): Promise<ForwardedUser | null> {
     }
 
     const requestHeaders = await headers()
+    // NRK: The cluster SSO (auth.nrk.no) sends X-Auth-Request-*. The old eno proxy sent X-Forwarded-*.
     // The SSO proxy has been seen forwarding the same email twice, comma separated
-    const email = requestHeaders.get('x-forwarded-email')?.split(',')[0].trim()
+    const email = (requestHeaders.get('x-auth-request-email') ?? requestHeaders.get('x-forwarded-email'))
+        ?.split(',')[0]
+        .trim()
     if (!email) return null
 
-    const groups = (requestHeaders.get('x-forwarded-groups') ?? '')
+    const groups = (requestHeaders.get('x-auth-request-groups') ?? requestHeaders.get('x-forwarded-groups') ?? '')
         .split(',')
         .map((group) => group.trim())
         .filter((group) => group.length > 0)
