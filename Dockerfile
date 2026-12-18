@@ -38,8 +38,7 @@ COPY --from=build /app/prisma /app/prisma
 COPY next-logger.config.js /app/
 COPY next.config.mjs /app/
 COPY public /app/public/
-ARG SRC_PATH=.next
-COPY $SRC_PATH /app/.next
+COPY .next /app/.next
 
 ENV NODE_ENV=production
 ARG GITHUB_PACKAGES_TOKEN=""
