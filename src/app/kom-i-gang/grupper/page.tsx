@@ -52,10 +52,11 @@ async function UserAdGroups(): Promise<ReactElement> {
                 groups={R.pipe(
                     membersOf.value,
                     R.sortBy([(it) => (it.displayName ?? '').toLowerCase().includes('team'), 'desc']),
+                    // NRK: Group names aren't available yet, see auth/ms-graph.ts
                     R.map((it) => ({
                         id: it.id,
-                        displayName: it.displayName ?? 'Gruppe uten navn',
-                        description: it.description ?? 'Gruppe uten beskrivelse',
+                        displayName: it.displayName ?? 'Støtte for gruppenavn kommer senere',
+                        description: it.description ?? 'Støtte for gruppebeskrivelse kommer senere',
                     })),
                 )}
             />
