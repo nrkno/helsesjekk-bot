@@ -1,10 +1,10 @@
 'use client'
 
-import React, { ReactElement, useState, useTransition } from 'react'
-import { BodyLong, BodyShort, Switch } from '@navikt/ds-react'
-import { useParams } from 'next/navigation'
-import { Alert, Heading, Tooltip, Button, ConfirmationPanel } from '@navikt/ds-react'
 import { SparklesIcon, TrashIcon, XMarkIcon } from '@navikt/aksel-icons'
+import { BodyLong, BodyShort, Switch } from '@navikt/ds-react'
+import { Alert, Heading, Tooltip, Button, ConfirmationPanel } from '@navikt/ds-react'
+import { useParams } from 'next/navigation'
+import React, { ReactElement, useState, useTransition } from 'react'
 
 import { Question } from '../../safe-types'
 
@@ -15,7 +15,7 @@ type Props = {
     question: Question
 }
 
-function DeletableQuestion({ teamId, question }: Props): ReactElement {
+export function DeletableQuestion({ teamId, question }: Props): ReactElement {
     const params = useParams<{ groupId: string }>()
     const [isDeleting, setIsDeleting] = useState(false)
     const [hasChecked, setHasChecked] = useState(false)
@@ -27,7 +27,7 @@ function DeletableQuestion({ teamId, question }: Props): ReactElement {
                 <Heading size="small" level="4" spacing className="mt-0 flex gap-2 items-center">
                     {question.custom && (
                         <Tooltip content="Dette er et spørsmål dere har lagt til selv">
-                            <SparklesIcon className="mt-1" title="Dette er et egetlagd spørsmål" />
+                            <SparklesIcon className="mt-1" />
                         </Tooltip>
                     )}
                     {question.question}
@@ -59,10 +59,11 @@ function DeletableQuestion({ teamId, question }: Props): ReactElement {
                             </BodyShort>
                         )}
                         <Button
+                            data-color="neutral"
                             className=""
                             icon={<TrashIcon title="Slett spørsmål" />}
                             size="small"
-                            variant="tertiary-neutral"
+                            variant="tertiary"
                             onClick={() => setIsDeleting(true)}
                         />
                     </div>
@@ -83,18 +84,20 @@ function DeletableQuestion({ teamId, question }: Props): ReactElement {
                         checked={hasChecked}
                         label="Ja, jeg vil slette dette spørsmålet"
                         onChange={() => setHasChecked((x) => !x)}
+                        // oxlint-disable-next-line jsx-a11y/no-autofocus
                         autoFocus
                     />
                     {hasChecked && (
                         <div>
                             <Button
+                                data-color="danger"
                                 className="mt-2"
                                 icon={<TrashIcon />}
                                 iconPosition="right"
-                                variant="danger"
+                                variant="primary"
                                 onClick={() => {
                                     startTransition(() => {
-                                        deleteQuestion(params.groupId, teamId, question.questionId)
+                                        void deleteQuestion(params.groupId, teamId, question.questionId)
                                     })
                                 }}
                             >
@@ -114,12 +117,13 @@ function DeletableQuestion({ teamId, question }: Props): ReactElement {
             )}
             {isDeleting && (
                 <Button
+                    data-color="neutral"
                     className="absolute top-1 right-1"
                     icon={<XMarkIcon />}
                     title="Lukk sletting"
                     onClick={() => setIsDeleting(false)}
                     size="small"
-                    variant="tertiary-neutral"
+                    variant="tertiary"
                 />
             )}
         </>
@@ -134,5 +138,3 @@ function QuestionListItem({ text, emoji }: { text: string; emoji: string }): Rea
         </li>
     )
 }
-
-export default DeletableQuestion

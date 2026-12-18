@@ -1,8 +1,13 @@
 'use server'
 
+// oxlint-disable typescript/no-base-to-string
+
 import { logger as baseLogger } from '@navikt/next-logger'
 import { revalidatePath } from 'next/cache'
 
+import { bot } from '../../app/api/internal/is_ready/bot'
+import { userHasAdGroup } from '../../auth/authentication'
+import { deleteMessage } from '../../bot/messages/message-poster'
 import {
     setTeamName,
     setRevealTime,
@@ -12,8 +17,10 @@ import {
     addQuestionToTeam,
     deleteQuestionFromTeam,
     toggleQuestionRequiredInTeam,
+    deleteAsked,
+    getAsked,
+    getTeamByAdGroupAndTeamId,
 } from '../../db'
-import { userHasAdGroup } from '../../auth/authentication'
 import { raise } from '../../utils/ts-utils'
 
 const logger = baseLogger.child({ x_context: 'server-actions' })
@@ -132,6 +139,45 @@ export async function editFrequency(
     logger.info(`User is editing frequency for team ${teamId}, new frequency: ${frequency}, skew: ${weekSkew}`)
 
     await setTeamFrequency(teamId, frequency, weekSkew)
+
+    revalidatePath(`/team/${groupId}`)
+}
+
+export async function deleteActiveAsk(groupId: string, teamId: string): Promise<void> {
+    if (!(await userHasAdGroup(groupId))) {
+        throw new Error('User does not have access to edit team name')
+    }
+
+    const team = await getTeamByAdGroupAndTeamId(groupId, teamId)
+    if (!team) {
+        logger.warn(`User attempted to delete active ask for team ${teamId}, but team was not found`)
+        throw new Error('Team not found')
+    }
+
+    if (!team.activeAskTs) {
+        logger.warn(
+            `User attempted to delete active ask for team ${teamId}, but no active ask timestamp was found on the team`,
+        )
+        throw new Error('No active ask found')
+    }
+
+    const activeAsk = await getAsked(team.id, team.activeAskTs)
+    if (!activeAsk) {
+        logger.warn(`User attempted to delete active ask for team ${teamId}, but no active ask was found`)
+        throw new Error('No active ask found')
+    }
+
+    if (activeAsk.revealed) {
+        logger.warn(`User attempted to delete active ask for team ${teamId}, but the ask was already revealed`)
+        throw new Error('Active ask has already been revealed')
+    }
+
+    logger.info(`User is deleting active ask for team ${teamId}`)
+    await deleteAsked(activeAsk.id)
+
+    // Delete from slack as well, can we use the bot client from here?
+    const botClient = await bot()
+    await deleteMessage(activeAsk.messageTs, activeAsk.teamId, botClient.client)
 
     revalidatePath(`/team/${groupId}`)
 }

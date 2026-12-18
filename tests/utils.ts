@@ -1,11 +1,6 @@
-import { expect, mock } from 'bun:test'
+import { expect } from 'vitest'
 
-export function mockDate(date: Date): void {
-    mock.module('../src/utils/date.ts', () => ({
-        getNowInNorway: () => date,
-    }))
-}
-
+// oxlint-disable-next-line typescript/no-redundant-type-constituents
 export function expectNoError<Result extends { error: ErrorType } | unknown, ErrorType extends Error | string>(
     result: Result,
 ): asserts result is Exclude<Result, { error: ErrorType }> {

@@ -1,16 +1,18 @@
-import * as R from 'remeda'
-import React, { ReactElement, Suspense } from 'react'
-import { Metadata } from 'next'
 import { BodyLong, Detail, Heading, Skeleton } from '@navikt/ds-react'
+import { Metadata } from 'next'
+import React, { ReactElement, Suspense } from 'react'
+import * as R from 'remeda'
 
-import { TeamNotAccesible, TeamNotFound } from '../../../../../components/errors/ErrorMessages'
 import { userHasAdGroup } from '../../../../../auth/authentication'
-import BackLink from '../../../../../components/core/BackLink'
+import { BackLink } from '../../../../../components/core/BackLink'
+import { TeamNotAccesible, TeamNotFound } from '../../../../../components/errors/ErrorMessages'
+import { loadSearchParams } from '../../../../../components/graphs/only-current-search-params'
+import { OnlyCurrentQuestionsToggle } from '../../../../../components/graphs/OnlyCurrentQuestionsToggle'
+import { OverallScoreGraph } from '../../../../../components/graphs/OverallScoreGraph'
+import { ScorePerQuestion } from '../../../../../components/graphs/ScorePerQuestion'
 import { getTeamByAdGroupAndTeamId } from '../../../../../db'
 import { getTeamScorePerQuestion, getTeamScoreTimeline } from '../../../../../db/score'
-import OverallScoreGraph from '../../../../../components/graphs/OverallScoreGraph'
 import { getWeekNumber } from '../../../../../utils/date'
-import ScorePerQuestion from '../../../../../components/graphs/ScorePerQuestion'
 import { raise } from '../../../../../utils/ts-utils'
 
 export const metadata: Metadata = {
@@ -18,15 +20,11 @@ export const metadata: Metadata = {
     description: 'Graf over helsesjekkene i ditt team',
 }
 
-type Props = {
-    params: {
-        groupId: string
-        teamId: string
-    }
-}
+async function Page({ params, searchParams }: PageProps<'/team/[groupId]/[teamId]/graph'>): Promise<ReactElement> {
+    const pageParams = await params
+    const queryParams = await loadSearchParams(searchParams)
 
-async function Page({ params }: Props): Promise<ReactElement> {
-    const team = await getTeamByAdGroupAndTeamId(params.groupId, params.teamId)
+    const team = await getTeamByAdGroupAndTeamId(pageParams.groupId, pageParams.teamId)
     if (!team) {
         return (
             <div>
@@ -47,13 +45,13 @@ async function Page({ params }: Props): Promise<ReactElement> {
 
     return (
         <div>
-            <BackLink href={`/team/${params.groupId}/${params.teamId}`} />
+            <BackLink href={`/team/${pageParams.groupId}/${pageParams.teamId}`} />
             <Heading size="large">Helsegraf for {team.name}</Heading>
             <Suspense fallback={<Skeleton height={300} variant="rounded" />}>
                 <OverallGraph teamId={team.id} />
             </Suspense>
             <Suspense fallback={<Skeleton height={300} variant="rounded" />}>
-                <PerQuestionGraph teamId={team.id} />
+                <PerQuestionGraph teamId={team.id} showOld={queryParams['show-old'] ?? false} />
             </Suspense>
         </div>
     )
@@ -68,7 +66,7 @@ async function OverallGraph({ teamId }: { teamId: string }): Promise<ReactElemen
                 <Heading size="medium" level="3">
                     Total score per uke
                 </Heading>
-                <div className="w-full aspect-video relative flex items-center justify-center flex-col border rounded border-border-subtle">
+                <div className="w-full aspect-video relative flex items-center justify-center flex-col border rounded-sm border-ax-border-neutral-subtle">
                     <Heading size="medium" level="4" spacing>
                         Teamet ditt har ingen data
                     </Heading>
@@ -101,7 +99,7 @@ async function OverallGraph({ teamId }: { teamId: string }): Promise<ReactElemen
     )
 }
 
-async function PerQuestionGraph({ teamId }: { teamId: string }): Promise<ReactElement> {
+async function PerQuestionGraph({ teamId, showOld }: { teamId: string; showOld: boolean }): Promise<ReactElement> {
     const teamMetrics = await getTeamScorePerQuestion(teamId)
 
     if ('error' in teamMetrics) {
@@ -110,7 +108,7 @@ async function PerQuestionGraph({ teamId }: { teamId: string }): Promise<ReactEl
                 <Heading size="medium" level="3">
                     Score per spørsmål per uke
                 </Heading>
-                <div className="w-full aspect-video relative flex items-center justify-center flex-col border rounded border-border-subtle">
+                <div className="w-full aspect-video relative flex items-center justify-center flex-col border rounded-sm border-ax-border-neutral-subtle">
                     <Heading size="medium" level="3" spacing>
                         Teamet ditt har ingen data
                     </Heading>
@@ -123,21 +121,29 @@ async function PerQuestionGraph({ teamId }: { teamId: string }): Promise<ReactEl
         )
     }
 
+    // oxlint-disable-next-line react/purity
     const earliest = { timestamp: new Date() }
 
     return (
         <div>
-            <Heading size="medium" level="3">
-                Score per spørsmål per uke
-            </Heading>
-            <Detail>
-                {teamMetrics.length} målinger siden Uke {getWeekNumber(earliest.timestamp)},{' '}
-                {earliest.timestamp.getFullYear()}
-            </Detail>
+            <div className="flex justify-between">
+                <div>
+                    <Heading size="medium" level="3">
+                        Score per spørsmål per uke
+                    </Heading>
+                    <Detail>
+                        {teamMetrics.length} målinger siden Uke {getWeekNumber(earliest.timestamp)},{' '}
+                        {earliest.timestamp.getFullYear()}
+                    </Detail>
+                </div>
+                <OnlyCurrentQuestionsToggle />
+            </div>
             <div className="mt-4">
-                {teamMetrics.map((it) => (
-                    <ScorePerQuestion key={it.question.questionId} question={it.question} scoring={it.scoring} />
-                ))}
+                {teamMetrics
+                    .filter((it) => (showOld ? true : it.question.isCurrent))
+                    .map((it) => (
+                        <ScorePerQuestion key={it.question.questionId} question={it.question} scoring={it.scoring} />
+                    ))}
             </div>
         </div>
     )

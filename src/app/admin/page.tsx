@@ -1,16 +1,16 @@
-import * as R from 'remeda'
-import React, { ReactElement } from 'react'
-import { notFound } from 'next/navigation'
-import { Heading, Detail, BodyShort } from '@navikt/ds-react'
 import { HandShakeHeartIcon } from '@navikt/aksel-icons'
+import { Heading, Detail, BodyShort } from '@navikt/ds-react'
+import { notFound } from 'next/navigation'
+import React, { ReactElement } from 'react'
+import * as R from 'remeda'
 
 import { userHasAdGroup, validateWonderwallToken } from '../../auth/authentication'
-import { adminGetTeamsWithAsked } from '../../db/admin'
-import { isLocal } from '../../utils/env'
-import BackLink from '../../components/core/BackLink'
-import { dayIndexToDay } from '../../utils/date'
+import { BackLink } from '../../components/core/BackLink'
 import { InactiveDot, PingDot } from '../../components/core/Dots'
+import { adminGetTeamsWithAsked } from '../../db/admin'
 import { questionsFromJsonb } from '../../questions/jsonb-utils'
+import { dayIndexToDay } from '../../utils/date'
+import { isLocal } from '../../utils/env'
 import { createChannelPermalink } from '../../utils/slack'
 
 import AdminTeamToggler from './_admin-team-toggler'
@@ -31,7 +31,7 @@ async function Page(): Promise<ReactElement> {
             <Heading size="large">Alle team</Heading>
             <div className="flex gap-3 flex-wrap">
                 {sortedTeams.map((team) => (
-                    <div key={team.id} className="bg-bg-subtle p-4 pt-2 rounded">
+                    <div key={team.id} className="bg-ax-bg-neutral-soft p-4 pt-2 rounded-sm">
                         <div className="flex justify-between mb-2">
                             <Heading level="2" size="medium" className="flex items-center gap-2">
                                 {team.active ? <PingDot /> : <InactiveDot />}
@@ -39,7 +39,7 @@ async function Page(): Promise<ReactElement> {
                                     href={createChannelPermalink(team.id)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-gray-900"
+                                    className="text-ax-neutral-1000"
                                 >
                                     {team.name}
                                 </a>
@@ -47,7 +47,7 @@ async function Page(): Promise<ReactElement> {
                             </Heading>
                             <AdminTeamToggler id={team.id} active={team.active} />
                         </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-2 ax-md:grid-cols-4 gap-3">
                             <TeamDetail
                                 text="Spør"
                                 detail={`${dayIndexToDay(team.postDay)}, kl. ${team.postHour}:00`}
@@ -78,7 +78,7 @@ async function Page(): Promise<ReactElement> {
 
 function TeamDetail({ text, detail }: { text: string; detail: string }): ReactElement {
     return (
-        <div className="bg-white p-2 rounded">
+        <div className="bg-white p-2 rounded-sm">
             <BodyShort>{text}</BodyShort>
             <Detail>{detail}</Detail>
         </div>

@@ -1,13 +1,13 @@
-import { describe, expect, mock, test } from 'bun:test'
-import type { Answer, Asked, Team } from '@prisma/client'
 import { addWeeks } from 'date-fns'
+import { describe, expect, vi, test } from 'vitest'
 
+import { testQuestions } from '../../tests/data'
+import { expectNoError } from '../../tests/utils'
 import { questionsToJsonb } from '../questions/jsonb-utils'
 import { getWeekNumber } from '../utils/date'
-import { expectNoError } from '../../tests/utils'
-import { testQuestions } from '../../tests/data'
 
 import { getTeamScorePerQuestion, getTeamScoreTimeline } from './score'
+import type { Answer, Asked, Team } from './types'
 
 import { AnswerLevel, AskedWithAnswers, QuestionAnswer } from './'
 
@@ -15,6 +15,18 @@ const TEAM = 'ex-team'
 const HIGH = AnswerLevel.GOOD
 const MID = AnswerLevel.MEDIUM
 const LOW = AnswerLevel.BAD
+
+let _mockAsked: Asked[] = []
+
+vi.mock('../db/drizzle/db.ts', () => ({
+    drizzle: () => ({
+        query: {
+            team: {
+                findFirst: () => createTeam(_mockAsked),
+            },
+        },
+    }),
+}))
 
 describe('getTeamScoreTimeline', () => {
     const someTimeInMay = new Date('2023-05-05T10:00:00')
@@ -95,13 +107,7 @@ describe('getTeamScorePerQuestion', () => {
 })
 
 function mockDb(asked: Asked[]): void {
-    mock.module('./prisma.ts', () => ({
-        prisma: () => ({
-            team: {
-                findFirst: () => createTeam(asked),
-            },
-        }),
-    }))
+    _mockAsked = asked
 }
 
 function createTeam(asks: Asked[]): Team & { Asked: Asked[] } {

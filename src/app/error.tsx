@@ -1,9 +1,9 @@
 'use client'
 
-import React, { ReactElement, useEffect } from 'react'
-import { logger } from '@navikt/next-logger'
 import { Heading, BodyLong } from '@navikt/ds-react'
 import { Button } from '@navikt/ds-react'
+import { logger } from '@navikt/next-logger'
+import React, { ReactElement, useEffect } from 'react'
 
 type Props = {
     error: Error & {
@@ -35,7 +35,7 @@ export default function Error({ error, reset }: Props): ReactElement {
             </BodyLong>
 
             <div>
-                <Button variant="secondary-neutral" onClick={() => reset()}>
+                <Button data-color="neutral" variant="secondary" onClick={() => reset()}>
                     Prøv å laste på nytt
                 </Button>
             </div>

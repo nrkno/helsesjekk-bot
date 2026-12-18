@@ -1,10 +1,9 @@
-import React, { ReactElement } from 'react'
-import { Metadata } from 'next'
-import { CopyButton, Heading, BodyLong } from '@navikt/ds-react'
 import { LinkIcon } from '@navikt/aksel-icons'
+import { CopyButton, Heading, BodyLong } from '@navikt/ds-react'
+import { Metadata } from 'next'
+import React, { ReactElement } from 'react'
 
-import LinkButton from '../../components/core/LinkButton'
-import HowToGuide from '../../components/guide/HowToGuide'
+import { HowToGuide } from '../../components/guide/HowToGuide'
 
 export const metadata: Metadata = {
     title: 'Helsesjekk | Kom i gang',
@@ -52,14 +51,7 @@ function GroupFinder(): ReactElement {
                 </a>
                 .
             </BodyLong>
-
-            {
-                // TODO: When /grupper page  can show ad group names and other info and not only a list of guids, add back this section
-                /* <BodyLong spacing>Dersom du ikke finner gruppen din der, kan du se alle dine ad-grupper her:</BodyLong>
-            <LinkButton href="/kom-i-gang/grupper" prefetch={false}>
-                Finn mine grupper
-            </LinkButton> */
-            }
+            {/* NRK: Link to /kom-i-gang/grupper is hidden until it can show group names, see auth/ms-graph.ts */}
         </div>
     )
 }

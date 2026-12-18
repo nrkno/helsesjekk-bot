@@ -1,11 +1,9 @@
-import { v4 as uuidV4 } from 'uuid'
-
 import { Question, QuestionType } from '../safe-types'
 
 export function defaultQuestions(): Question[] {
     return [
         {
-            questionId: uuidV4(),
+            questionId: crypto.randomUUID(),
             question: 'Stress',
             answers: {
                 HIGH: 'Jeg har nok tid til å løse oppgavene mine',
@@ -15,7 +13,7 @@ export function defaultQuestions(): Question[] {
             type: QuestionType.TEAM_HEALTH,
         },
         {
-            questionId: uuidV4(),
+            questionId: crypto.randomUUID(),
             question: 'Tilbakemeldinger',
             answers: {
                 HIGH: 'Vi gir hverandre positive og konstruktive tilbakemeldinger',
@@ -25,7 +23,7 @@ export function defaultQuestions(): Question[] {
             type: QuestionType.TEAM_HEALTH,
         },
         {
-            questionId: uuidV4(),
+            questionId: crypto.randomUUID(),
             question: 'Samarbeid',
             answers: {
                 HIGH: 'Vi samarbeider godt internt i teamet',
@@ -35,7 +33,7 @@ export function defaultQuestions(): Question[] {
             type: QuestionType.TEAM_HEALTH,
         },
         {
-            questionId: uuidV4(),
+            questionId: crypto.randomUUID(),
             question: 'Støtte',
             answers: {
                 HIGH: 'Vi på teamet får den hjelpen vi trenger fra andre team og avdelinger rundt oss',
@@ -45,7 +43,7 @@ export function defaultQuestions(): Question[] {
             type: QuestionType.SPEED,
         },
         {
-            questionId: uuidV4(),
+            questionId: crypto.randomUUID(),
             question: 'Fart',
             answers: {
                 HIGH: 'Vi får gjort ting raskt',
@@ -55,7 +53,7 @@ export function defaultQuestions(): Question[] {
             type: QuestionType.SPEED,
         },
         {
-            questionId: uuidV4(),
+            questionId: crypto.randomUUID(),
             question: 'Oppdrag',
             answers: {
                 HIGH: 'Vi vet akkurat hvorfor vi er her',

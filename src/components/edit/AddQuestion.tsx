@@ -1,15 +1,15 @@
 'use client'
 
-import React, { ReactElement, useState } from 'react'
-import { Button, Checkbox } from '@navikt/ds-react'
-import { useParams } from 'next/navigation'
-import * as R from 'remeda'
-import { logger } from '@navikt/next-logger'
-import { Heading, Select, TextField } from '@navikt/ds-react'
 import { PlusIcon, XMarkIcon } from '@navikt/aksel-icons'
+import { Button, Checkbox } from '@navikt/ds-react'
+import { Heading, Select, TextField } from '@navikt/ds-react'
+import { logger } from '@navikt/next-logger'
+import { useParams } from 'next/navigation'
+import React, { ReactElement, useState } from 'react'
+import * as R from 'remeda'
 
-import { questionTypeToText } from '../../utils/asked'
 import { QuestionType } from '../../safe-types'
+import { questionTypeToText } from '../../utils/asked'
 
 import { addQuestion } from './actions'
 
@@ -17,7 +17,7 @@ type Props = {
     teamId: string
 }
 
-function AddQuestion({ teamId }: Props): ReactElement {
+export function AddQuestion({ teamId }: Props): ReactElement {
     const params = useParams<{ groupId: string }>()
     const [adding, setAdding] = useState(false)
     const [saving, setSaving] = useState(false)
@@ -49,7 +49,7 @@ function AddQuestion({ teamId }: Props): ReactElement {
                                 logger.error(new Error('Unable to add question', { cause: e }))
                             }
                         }}
-                        className="flex flex-col gap-3 bg-bg-subtle p-4 rounded relative"
+                        className="flex flex-col gap-3 bg-ax-bg-neutral-soft p-4 rounded-sm relative"
                     >
                         <Heading size="small" level="3" spacing className="flex items-center gap-2">
                             <PlusIcon aria-hidden />
@@ -78,6 +78,7 @@ function AddQuestion({ teamId }: Props): ReactElement {
                             className="grow"
                             label="Spørsmål"
                             placeholder="Hvordan ..."
+                            // oxlint-disable-next-line jsx-a11y/no-autofocus
                             autoFocus
                             required
                             type="text"
@@ -131,12 +132,13 @@ function AddQuestion({ teamId }: Props): ReactElement {
                         />
 
                         <div className="flex gap-3 mt-4">
-                            <Button type="submit" variant="secondary-neutral" loading={saving}>
+                            <Button data-color="neutral" type="submit" variant="secondary" loading={saving}>
                                 Lagre
                             </Button>
                             <Button
+                                data-color="neutral"
                                 type="button"
-                                variant="tertiary-neutral"
+                                variant="tertiary"
                                 disabled={saving}
                                 onClick={() => setAdding(false)}
                             >
@@ -144,12 +146,13 @@ function AddQuestion({ teamId }: Props): ReactElement {
                             </Button>
                         </div>
                         <Button
+                            data-color="neutral"
                             className="absolute top-2 right-2"
                             icon={<XMarkIcon />}
                             title="Lukk redigering"
                             onClick={() => setAdding(false)}
                             size="xsmall"
-                            variant="tertiary-neutral"
+                            variant="tertiary"
                             disabled={saving}
                         />
                     </form>
@@ -158,5 +161,3 @@ function AddQuestion({ teamId }: Props): ReactElement {
         </section>
     )
 }
-
-export default AddQuestion

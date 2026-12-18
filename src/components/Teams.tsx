@@ -1,16 +1,16 @@
-import React, { ReactElement, Suspense } from 'react'
-import Link from 'next/link'
 import { Button } from '@navikt/ds-react'
 import { BodyShort, Heading, Skeleton } from '@navikt/ds-react'
+import Link from 'next/link'
+import React, { ReactElement, Suspense } from 'react'
 
-import { getTeamsByAdGroups } from '../db'
 import { getUsersGroups, isUserLoggedIn } from '../auth/authentication'
+import { getTeamsByAdGroups } from '../db'
 
-import Code from './core/Code'
-import TeamCard from './TeamCard'
+import { Code } from './core/Code'
+import { TeamCard } from './TeamCard'
 
-async function Teams(): Promise<ReactElement> {
-    if (!isUserLoggedIn()) {
+export async function Teams(): Promise<ReactElement> {
+    if (!(await isUserLoggedIn())) {
         return (
             <div className="max-w-prose">
                 <Heading size="large" spacing>
@@ -20,7 +20,7 @@ async function Teams(): Promise<ReactElement> {
                     Du er ikke logget inn
                 </Heading>
                 <BodyShort spacing>Du må være logget inn for å se dine team.</BodyShort>
-                <Button as="a" href="/oauth2/login?redirect=/" variant="secondary-neutral" size="small">
+                <Button data-color="neutral" as="a" href="/oauth2/login?redirect=/" variant="secondary" size="small">
                     Logg inn
                 </Button>
             </div>
@@ -81,5 +81,3 @@ async function TeamsView(): Promise<ReactElement> {
         </div>
     )
 }
-
-export default Teams

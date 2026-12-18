@@ -1,0 +1,16 @@
+import navikt from '@navikt/ds-tailwind'
+import type { Config } from 'tailwindcss'
+
+const config: Config = {
+    presets: [navikt],
+    content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
+    theme: {
+        extend: {
+            gridTemplateColumns: {
+                26: 'repeat(26, minmax(0, 1fr))',
+            },
+        },
+    },
+    plugins: [],
+}
+export default config
