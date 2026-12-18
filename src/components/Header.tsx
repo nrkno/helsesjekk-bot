@@ -46,6 +46,12 @@ export function Header(): ReactElement {
                         Helse i NRK
                     </AkselNextLink>
                 </li>
+                {/* NRK: Link to the users group ids, used to find the group id to associate with a team */}
+                <li>
+                    <AkselNextLink className="no-underline hover:underline" href="/kom-i-gang/grupper">
+                        Mine grupper
+                    </AkselNextLink>
+                </li>
             </ul>
         </div>
     )
